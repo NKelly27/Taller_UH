@@ -14,7 +14,10 @@ namespace Taller_UH.CapaVistas
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            LlenarGrid();
+            if (!IsPostBack)
+            {
+                LlenarGrid();
+            }
         }
 
         protected void LlenarGrid()
@@ -23,18 +26,13 @@ namespace Taller_UH.CapaVistas
             using (SqlConnection con = new SqlConnection(constr))
             using (SqlCommand cmd = new SqlCommand("SELECT * FROM Equipos", con))
             {
-
-                {
-                    SqlDataAdapter da = new SqlDataAdapter(cmd);
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-                    GridView1.DataSource = dt;
-                    GridView1.DataBind();
-                }
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                GridView1.DataSource = dt;
+                GridView1.DataBind();
             }
         }
-
-
 
         protected void Button1_Click(object sender, EventArgs e)
         {
@@ -42,25 +40,26 @@ namespace Taller_UH.CapaVistas
 
             using (SqlConnection conexion = new SqlConnection(connectionString))
             using (SqlCommand comando = new SqlCommand(
-                "INSERT INTO Equipos (EquipoID, TipoEquipo, Modelo, UsuarioID) " +
-                "VALUES (@EquipoID, @TipoEquipo, @Modelo, @UsuarioID); " +
+                "INSERT INTO Equipos (UsuarioID, TipoEquipo, Modelo) " +
+                "VALUES (@UsuarioID, @TipoEquipo, @Modelo); " +
                  "SELECT SCOPE_IDENTITY();", conexion))
             {
-                comando.Parameters.AddWithValue("@EquipoID", tEquipoID.Text.Trim());
+                comando.Parameters.AddWithValue("@UsuarioID", Convert.ToInt32(tUsuarioID.Text.Trim()));
                 comando.Parameters.AddWithValue("@TipoEquipo", tTipoEquipo.Text.Trim());
                 comando.Parameters.AddWithValue("@Modelo", tModelo.Text.Trim());
-                comando.Parameters.AddWithValue("@UsuarioID", tUsuarioID.Text.Trim());
+
 
                 try
                 {
                     conexion.Open();
                     object resultado = comando.ExecuteScalar();
                     int nuevoCodigo = Convert.ToInt32(resultado);
+                    tEquipoID.Text = nuevoCodigo.ToString();
                     LlenarGrid();
-                    tEquipoID.Text = string.Empty;
+                    tUsuarioID.Text = string.Empty;
                     tTipoEquipo.Text = string.Empty;
                     tModelo.Text = string.Empty;
-                    tUsuarioID.Text = string.Empty;
+
 
                 }
                 catch (Exception ex)
@@ -75,26 +74,93 @@ namespace Taller_UH.CapaVistas
             string connectionString = ConfigurationManager.ConnectionStrings["conexion"].ConnectionString;
 
             using (SqlConnection conexion = new SqlConnection(connectionString))
-            using (SqlCommand comando = new SqlCommand("delete Modelo where EquipoID=@EquipoID", conexion))
+            using (SqlCommand comando = new SqlCommand("DELETE FROM Equipos WHERE EquipoID = @EquipoID", conexion))
             {
                 comando.Parameters.AddWithValue("@EquipoID", tEquipoID.Text.Trim());
+
                 try
                 {
                     conexion.Open();
                     comando.ExecuteNonQuery();
-                    LlenarGrid();  // refrescar pantalla
+                    LlenarGrid();
                     tEquipoID.Text = string.Empty;
+                    tUsuarioID.Text = string.Empty;
                     tTipoEquipo.Text = string.Empty;
                     tModelo.Text = string.Empty;
-                    tUsuarioID.Text = string.Empty;
-
-
+                    LimpiarCampos();
                 }
                 catch (Exception ex)
                 {
-
+                    Response.Write("<script>alert('Error: " + ex.Message + "');</script>");
                 }
             }
+        }
+
+        protected void Button3_Click(object sender, EventArgs e) // Modificar
+        {
+            string connectionString = ConfigurationManager.ConnectionStrings["conexion"].ConnectionString;
+
+            using (SqlConnection conexion = new SqlConnection(connectionString))
+            using (SqlCommand comando = new SqlCommand(
+                "UPDATE Equipos SET TipoEquipo = @TipoEquipo, Modelo = @Modelo, UsuarioID = @UsuarioID " +
+                "WHERE EquipoID = @EquipoID", conexion))
+            {
+                comando.Parameters.AddWithValue("@EquipoID", tEquipoID.Text.Trim());
+                comando.Parameters.AddWithValue("@TipoEquipo", tTipoEquipo.Text.Trim());
+                comando.Parameters.AddWithValue("@Modelo", tModelo.Text.Trim());
+                comando.Parameters.AddWithValue("@UsuarioID", tUsuarioID.Text.Trim());
+
+                try
+                {
+                    conexion.Open();
+                    comando.ExecuteNonQuery();
+                    LlenarGrid();
+                    LimpiarCampos();
+                }
+                catch (Exception ex)
+                {
+                    Response.Write("<script>alert('Error al modificar: " + ex.Message + "');</script>");
+                }
+            }
+        }
+
+        protected void Button4_Click(object sender, EventArgs e) // Consultar
+        {
+            string connectionString = ConfigurationManager.ConnectionStrings["conexion"].ConnectionString;
+
+            using (SqlConnection conexion = new SqlConnection(connectionString))
+            using (SqlCommand comando = new SqlCommand("SELECT * FROM Equipos WHERE EquipoID = @EquipoID", conexion))
+            {
+                comando.Parameters.AddWithValue("@EquipoID", tEquipoID.Text.Trim());
+
+                try
+                {
+                    conexion.Open();
+                    SqlDataReader reader = comando.ExecuteReader();
+                    if (reader.Read())
+                    {
+                        tTipoEquipo.Text = reader["TipoEquipo"].ToString();
+                        tModelo.Text = reader["Modelo"].ToString();
+                        tUsuarioID.Text = reader["UsuarioID"].ToString();
+                    }
+                    else
+                    {
+                        Response.Write("<script>alert('Equipo no encontrado.');</script>");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Response.Write("<script>alert('Error al consultar: " + ex.Message + "');</script>");
+                }
+            }
+        }
+
+        private void LimpiarCampos()
+        {
+            tEquipoID.Text = string.Empty;
+            tTipoEquipo.Text = string.Empty;
+            tModelo.Text = string.Empty;
+            tUsuarioID.Text = string.Empty;
         }
     }
 }

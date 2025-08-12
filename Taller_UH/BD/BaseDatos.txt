@@ -1,0 +1,56 @@
+﻿CREATE database Taller_UH
+go
+
+
+CREATE TABLE Usuarios
+(
+UsuarioID int identity(1,100) primary key,
+Nombre varchar(100) not null,
+CorreoElectronico varchar(100) not null, 
+Telefono varchar(12) null, 
+)
+
+CREATE TABLE Equipos
+(
+EquipoID int identity(1,100) primary key,
+TipoEquipo varchar(50) not null,
+Modelo varchar(50) not null,
+UsuarioID int,
+CONSTRAINT fk_UsuarioID FOREIGN KEY (UsuarioID) REFERENCES Usuarios(UsuarioID),
+)
+
+CREATE TABLE Reparaciones 
+(
+ReparacionID int identity(1,100) primary key,
+EquipoID int,
+FechaSolicitud datetime,
+Estado varchar(30) not null,
+CONSTRAINT fk_EquipoID FOREIGN KEY (EquipoID) REFERENCES Equipos(EquipoID),
+)
+
+CREATE TABLE DetallesReparacion
+(
+DetalleID int identity(1,1) primary key,
+ReparacionID int,
+Descripcion varchar(200) not null,
+FechaInicio datetime not null,
+FechaFin datetime not null,
+CONSTRAINT fk_ReparacionID FOREIGN KEY (ReparacionID) REFERENCES Reparaciones(ReparacionID),
+)
+
+CREATE TABLE Tecnicos
+(
+TecnicoID int identity(1,100) primary key,
+Nombre varchar(50) not null,
+Especialidad varchar(50) not null, 
+)
+
+CREATE TABLE Asignaciones
+(
+AsignacionID int identity(1,1) primary key,
+ReparacionID int,
+TecnicoID int, 
+FechaAsignacion datetime not null,
+CONSTRAINT fk_Asignaciones_ReparacionID FOREIGN KEY (ReparacionID) REFERENCES Reparaciones(ReparacionID),
+CONSTRAINT fk_Asignaciones_TecnicoID FOREIGN KEY (TecnicoID) REFERENCES Tecnicos(TecnicoID),
+)

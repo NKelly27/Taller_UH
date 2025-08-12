@@ -7,6 +7,65 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
     <title></title>
 </head>
+<head>
+    <style>
+        .modal {
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 20px;
+            border-radius: 5px;
+            width: 300px;
+            text-align: center;
+        }
+
+        .input-box {
+            width: 90%;
+            padding: 8px;
+            margin: 5px 0;
+        }
+
+        .login-btn {
+            padding: 10px 20px;
+            background-color: #333;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <asp:Panel ID="pnlLoginModal" runat="server" CssClass="modal" Visible="false">
+            <div class="modal-content">
+                <h2>Iniciar Sesión</h2>
+                <asp:Label ID="lblUsuario" runat="server" />
+                <br />
+                <asp:Label ID="lblLoginMensaje" runat="server" ForeColor="Red" />
+                <br />
+                <asp:TextBox ID="txtUsuario" runat="server" Placeholder="Usuario" CssClass="input-box" />
+                <br />
+                <br />
+                <asp:TextBox ID="txtClave" runat="server" TextMode="Password" Placeholder="Contraseña" CssClass="input-box" />
+                <br />
+                <br />
+                <asp:Button ID="btnLogin" runat="server" Text="Ingresar" CssClass="login-btn" OnClick="btnLogin_Click" />
+            </div>
+        </asp:Panel>
+    </form>
+</body>
 <body>
     <style>
         * {
@@ -123,13 +182,12 @@
         <div class="topnav">
 
             <a href="inicio.aspx">Inicio</a>
-            <a href="Equipos.aspx">Equipos</a>
             <a href="Usuarios.aspx">Usuarios</a>
+            <a href="Equipos.aspx">Equipos</a>
             <a href="Reparaciones.aspx">Reparaciones</a>
             <a href="Tecnicos.aspx">Tecnicos</a>
             <a href="Asignaciones.aspx">Asignaciones</a>
             <a href="DetallesReparacion.aspx">DetallesReparacion</a>
-            <a href="#" style="float: right">Iniciar Sesión</a>
         </div>
 
         <div class="row">
@@ -158,9 +216,9 @@ Hoy celebramos con orgullo 50 años de historia, reparaciones, aprendizajes y cl
                     <h2>Contactenos</h2>
                     <img src="/Imagenes/imagen2.png" alt="Logo del taller" style="height: 368px; width: 384px;">
                     <br />
-                    <p><i class="fa-solid fa-user"></i>  @TallerGonzalez</p>
-                    <p><i class="fa-solid fa-phone"></i>  +506 8793 6900</p>
-                    <p><i class="fa-solid fa-envelope"></i>  reparaciones@tallergonzalez.com</p>
+                    <p><i class="fa-solid fa-user"></i>@TallerGonzalez</p>
+                    <p><i class="fa-solid fa-phone"></i>+506 8793 6900</p>
+                    <p><i class="fa-solid fa-envelope"></i>reparaciones@tallergonzalez.com</p>
                 </div>
             </div>
         </div>
